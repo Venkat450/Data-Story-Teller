@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Storyteller</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f0;
+            color: #1a1a1a;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        .upload-box {
+            background: white;
+            border: 2px dashed #ddd;
+            border-radius: 16px;
+            padding: 48px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            margin-bottom: 16px;
+        }
+
+        .upload-box:hover {
+            border-color: #888;
+        }
+
+        .upload-box.dragover {
+            border-color: #333;
+            background: #fafafa;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .upload-box p {
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .target-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 24px;
+            background: white;
+            border-radius: 12px;
+            padding: 16px 20px;
+            border: 1px solid #eee;
+        }
+
+        .target-row label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .target-row select {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            background: white;
+        }
+
+        .target-row select:disabled {
+            opacity: 0.5;
+        }
+
+        button {
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .status {
+            text-align: center;
+            color: #666;
+            margin-bottom: 24px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 24px;
+            border: 1px solid #eee;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .card-value.warn {
+            color: #c0392b;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 32px 0 16px;
+        }
+
+        .narrative-box {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px solid #eee;
+            margin-bottom: 32px;
+            font-size: 15px;
+            min-height: 100px;
+            line-height: 1.8;
+        }
+
+        .narrative-box h2 {
+            font-size: 17px;
+            font-weight: 600;
+            margin: 24px 0 10px;
+            color: #1a1a1a;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .narrative-box h2:first-child {
+            margin-top: 0;
+        }
+
+        .narrative-box p {
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .narrative-box ul {
+            padding-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .narrative-box li {
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .narrative-box strong {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .narrative-box.loading {
+            color: #999;
+            font-style: italic;
+        }
+
+        .plots-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .plot-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #eee;
+        }
+
+        .plot-card.wide {
+            grid-column: span 2;
+        }
+
+        .plot-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .plot-card img {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .vif-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .vif-table th {
+            text-align: left;
+            padding: 10px 16px;
+            background: #f5f5f0;
+            font-weight: 500;
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .vif-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .vif-ok {
+            color: #27ae60;
+            font-weight: 500;
+        }
+
+        .vif-warn {
+            color: #e67e22;
+            font-weight: 500;
+        }
+
+        .vif-bad {
+            color: #c0392b;
+            font-weight: 500;
+        }
+
+        .rel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .rel-table th {
+            text-align: left;
+            padding: 10px 16px;
+            background: #f5f5f0;
+            font-weight: 500;
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .rel-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .sig-high {
+            color: #27ae60;
+            font-weight: 500;
+        }
+
+        .sig-very {
+            color: #2980b9;
+            font-weight: 500;
+        }
+
+        .sig-mod {
+            color: #8e44ad;
+            font-weight: 500;
+        }
+
+        .sig-no {
+            color: #999;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 500;
+        }
+
+        .badge-pearson {
+            background: #e8f4e8;
+            color: #2d6a2d;
+        }
+
+        .badge-anova {
+            background: #e8eef8;
+            color: #2d4a8a;
+        }
+
+        .badge-chi {
+            background: #fef5e4;
+            color: #8a5200;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Data Storyteller</h1>
+        <p class="subtitle">Upload a CSV and get an AI-powered analyst report</p>
+
+        <div class="upload-box" id="uploadBox">
+            <div class="upload-icon">📂</div>
+            <p>Drag and drop a CSV file here, or click to browse</p>
+            <button onclick="document.getElementById('fileInput').click()">Choose file</button>
+            <input type="file" id="fileInput" accept=".csv">
+        </div>
+
+        <div class="target-row">
+            <label>Target column (optional):</label>
+            <select id="targetSelect" disabled>
+                <option value="">— upload a CSV first —</option>
+            </select>
+            <button id="analyseBtn" disabled onclick="runAnalysis()">Analyse</button>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <div class="results" id="results">
+            <div class="summary-cards">
+                <div class="card">
+                    <div class="card-label">Rows</div>
+                    <div class="card-value" id="rowCount">—</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Columns</div>
+                    <div class="card-value" id="colCount">—</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Missing values</div>
+                    <div class="card-value" id="missingCount">—</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Duplicate rows</div>
+                    <div class="card-value" id="dupCount">—</div>
+                </div>
+            </div>
+
+            <div class="section-title">AI analyst report</div>
+            <div class="narrative-box loading" id="narrative">Generating report...</div>
+
+            <div class="section-title">Charts</div>
+            <div class="plots-grid" id="plotsGrid"></div>
+
+            <div class="section-title">Top significant relationships</div>
+            <div class="card" style="margin-bottom: 24px; padding: 0; overflow: hidden;">
+                <table class="rel-table">
+                    <thead>
+                        <tr>
+                            <th>Column A</th>
+                            <th>Column B</th>
+                            <th>Test</th>
+                            <th>p-value</th>
+                            <th>Significance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="relBody"></tbody>
+                </table>
+            </div>
+
+            <div class="section-title">Multicollinearity — VIF scores</div>
+            <div class="card" style="margin-bottom: 32px; padding: 0; overflow: hidden;">
+                <table class="vif-table">
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            <th>VIF score</th>
+                            <th>Interpretation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vifBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadBox = document.getElementById('uploadBox');
+        const status = document.getElementById('status');
+        const results = document.getElementById('results');
+        const targetSelect = document.getElementById('targetSelect');
+        const analyseBtn = document.getElementById('analyseBtn');
+
+        let currentFile = null;
+        let currentData = null;
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) loadFile(fileInput.files[0]);
+        });
+
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+        uploadBox.addEventListener('dragleave', () => uploadBox.classList.remove('dragover'));
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+        });
+
+        async function loadFile(file) {
+            currentFile = file;
+            status.textContent = 'Reading columns...';
+
+            const text = await file.text();
+            const firstLine = text.split('\n')[0];
+            const columns = firstLine.split(',').map(c => c.trim().replace(/"/g, ''));
+
+            targetSelect.innerHTML = '<option value="">No target — show all pairwise</option>';
+            columns.forEach(col => {
+                const opt = document.createElement('option');
+                opt.value = col;
+                opt.textContent = col;
+                targetSelect.appendChild(opt);
+            });
+
+            targetSelect.disabled = false;
+            analyseBtn.disabled = false;
+            status.textContent = `Ready — ${columns.length} columns detected in "${file.name}"`;
+        }
+
+        async function runAnalysis() {
+            if (!currentFile) return;
+
+            analyseBtn.disabled = true;
+            status.textContent = 'Running analysis — this may take a few seconds...';
+            results.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', currentFile);
+            formData.append('target_col', targetSelect.value);
+
+            try {
+                const response = await fetch('/analyse', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                currentData = await response.json();
+                displayResults(currentData);
+                status.textContent = '';
+                await streamNarrative(currentData);
+
+            } catch (err) {
+                status.textContent = 'Something went wrong. Make sure the API is running.';
+                console.error(err);
+            } finally {
+                analyseBtn.disabled = false;
+            }
+        }
+
+        function displayResults(data) {
+            const s = data.summary;
+
+            document.getElementById('rowCount').textContent = s.rows.toLocaleString();
+            document.getElementById('colCount').textContent = s.columns;
+
+            const missingEl = document.getElementById('missingCount');
+            missingEl.textContent = s.missing_total;
+            missingEl.className = 'card-value' + (s.missing_total > 0 ? ' warn' : '');
+
+            const dupEl = document.getElementById('dupCount');
+            dupEl.textContent = s.duplicate_rows;
+            dupEl.className = 'card-value' + (s.duplicate_rows > 0 ? ' warn' : '');
+
+            // Plots
+            const grid = document.getElementById('plotsGrid');
+            grid.innerHTML = '';
+            data.plots.forEach(plot => {
+                const card = document.createElement('div');
+                const isWide = ['correlation', 'hypothesis', 'vif'].includes(plot.type);
+                card.className = 'plot-card' + (isWide ? ' wide' : '');
+                card.innerHTML = `
+                    <div class="plot-title">${plot.title}</div>
+                    <img src="data:image/png;base64,${plot.image}" alt="${plot.title}">
+                `;
+                grid.appendChild(card);
+            });
+
+            // Relationships table
+            const relBody = document.getElementById('relBody');
+            relBody.innerHTML = '';
+            (s.top_features || []).forEach(r => {
+                const sigClass = {
+                    'highly significant': 'sig-high',
+                    'very significant': 'sig-very',
+                    'significant': 'sig-mod',
+                    'not significant': 'sig-no'
+                }[r.significance] || 'sig-no';
+
+                const testBadge = {
+                    'pearson': 'badge-pearson',
+                    'anova': 'badge-anova',
+                    'chi_square': 'badge-chi'
+                }[r.test] || '';
+
+                relBody.innerHTML += `
+                    <tr>
+                        <td>${r.col_a}</td>
+                        <td>${r.col_b}</td>
+                        <td><span class="badge ${testBadge}">${r.test}</span></td>
+                        <td>${r.p_value}</td>
+                        <td class="${sigClass}">${r.significance}</td>
+                    </tr>
+                `;
+            });
+
+            // VIF table
+            const vifBody = document.getElementById('vifBody');
+            vifBody.innerHTML = '';
+            (s.vif || []).forEach(v => {
+                const cls = v.vif < 5 ? 'vif-ok' : v.vif < 10 ? 'vif-warn' : 'vif-bad';
+                vifBody.innerHTML += `
+                    <tr>
+                        <td>${v.column}</td>
+                        <td class="${cls}">${v.vif}</td>
+                        <td class="${cls}">${v.interpretation}</td>
+                    </tr>
+                `;
+            });
+
+            results.style.display = 'block';
+        }
+
+        async function streamNarrative(data) {
+            const narrativeBox = document.getElementById('narrative');
+            narrativeBox.textContent = '';
+            narrativeBox.classList.remove('loading');
+
+            const s = data.summary;
+            const plots = data.plots;
+
+            const corrPlot = plots.find(p => p.type === 'correlation');
+            const hypPlot = plots.find(p => p.type === 'hypothesis');
+
+            const response = await fetch('/narrative', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    summary: s,
+                    correlation_image: corrPlot ? corrPlot.image : null,
+                    hypothesis_image: hypPlot ? hypPlot.image : null
+                })
+            });
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let fullText = '';
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                fullText += decoder.decode(value);
+                narrativeBox.innerHTML = marked.parse(fullText);
+            }
+        }
+
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,12 @@
+fastapi
+pandas
+uvicorn
+python-multipart
+aiofiles
+matplotlib
+numpy
+scipy
+statsmodels
+openai
+python-dotenv
+numpy
